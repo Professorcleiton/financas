@@ -14,7 +14,6 @@
 (function(){
   var q=new URLSearchParams(location.search), id=q.get('app');
   if(q.has('trocar'))return;
-  if(!id){try{id=localStorage.getItem('financas-app')}catch(e){}}
   if(id&&/^[\w-]{20,}$/.test(id)&&!sessionStorage.getItem('financas-setup'))location.replace('https://script.google.com/macros/s/'+id+'/exec');
 })();
 </script>
@@ -56,8 +55,9 @@ li{margin:6px 0}
       <li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li>
       <li>Apague o ícone antigo, que tinha ficado genérico.</li>
     </ol>
-    <p>Daqui para frente, o ícone abre o seu app direto.</p>
+    <p>Importante: adicione o ícone <b>nesta tela</b>, antes de abrir o app. Daqui para frente, o ícone abre o seu app direto.</p>
     <button type="button" id="abrir">Abrir meu app agora</button>
+    <button type="button" class="sec" id="trocar">Trocar o link</button>
   </section>
 </main>
 <script>
@@ -73,6 +73,12 @@ li{margin:6px 0}
     history.replaceState(null,'','./?app='+id);
     $('#passo1').hidden=true;$('#passo2').hidden=false;
   });
+  /* Link já salvo neste aparelho: mostra direto a tela de adicionar o ícone. */
+  if(!new URLSearchParams(location.search).has('trocar')){
+    let sv=null;try{sv=localStorage.getItem('financas-app')}catch(e){}
+    if(sv&&/^[\w-]{20,}$/.test(sv)){id=sv;try{sessionStorage.setItem('financas-setup','1')}catch(e){}history.replaceState(null,'','./?app='+id);$('#passo1').hidden=true;$('#passo2').hidden=false}
+  }
+  $('#trocar').addEventListener('click',()=>{$('#passo2').hidden=true;$('#passo1').hidden=false;$('#link').focus()});
   $('#link').addEventListener('keydown',e=>{if(e.key==='Enter')$('#salvar').click()});
   $('#abrir').addEventListener('click',()=>{if(id)location.href='https://script.google.com/macros/s/'+id+'/exec'});
 }
