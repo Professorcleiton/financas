@@ -14,7 +14,9 @@
 (function(){
   var q=new URLSearchParams(location.search), id=q.get('app');
   if(q.has('trocar'))return;
-  if(id&&/^[\w-]{20,}$/.test(id)&&!sessionStorage.getItem('financas-setup'))location.replace('https://script.google.com/macros/s/'+id+'/exec');
+  try{if(!id)id=localStorage.getItem('financas-app');else localStorage.setItem('financas-app',id)}catch(e){}
+  var setup=false;try{setup=!!sessionStorage.getItem('financas-setup')}catch(e){}
+  if(id&&/^[\w-]{20,}$/.test(id)&&!setup)location.replace('https://script.google.com/macros/s/'+id+'/exec');
 })();
 </script>
 <style>
@@ -73,10 +75,10 @@ li{margin:6px 0}
     history.replaceState(null,'','./?app='+id);
     $('#passo1').hidden=true;$('#passo2').hidden=false;
   });
-  /* Link já salvo neste aparelho: mostra direto a tela de adicionar o ícone. */
+  /* Ainda na configuração (nesta aba): mantém a tela de adicionar o ícone. */
   if(!new URLSearchParams(location.search).has('trocar')){
-    let sv=null;try{sv=localStorage.getItem('financas-app')}catch(e){}
-    if(sv&&/^[\w-]{20,}$/.test(sv)){id=sv;try{sessionStorage.setItem('financas-setup','1')}catch(e){}history.replaceState(null,'','./?app='+id);$('#passo1').hidden=true;$('#passo2').hidden=false}
+    let sv=null,st=null;try{sv=localStorage.getItem('financas-app');st=sessionStorage.getItem('financas-setup')}catch(e){}
+    if(st&&sv&&/^[\w-]{20,}$/.test(sv)){id=sv;history.replaceState(null,'','./?app='+id);$('#passo1').hidden=true;$('#passo2').hidden=false}
   }
   $('#trocar').addEventListener('click',()=>{$('#passo2').hidden=true;$('#passo1').hidden=false;$('#link').focus()});
   $('#link').addEventListener('keydown',e=>{if(e.key==='Enter')$('#salvar').click()});

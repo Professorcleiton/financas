@@ -1,7 +1,6 @@
 {
   "name": "Minhas finanças",
   "short_name": "Finanças",
-  "start_url": "./",
   "display": "browser",
   "background_color": "#0f3d2e",
   "theme_color": "#0f3d2e",
