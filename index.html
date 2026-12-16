@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minhas finanças</title>
+<meta name="apple-mobile-web-app-title" content="Finanças">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* Abre o app direto quando o link já está salvo (no endereço ou neste aparelho). */
+(function(){
+  var q=new URLSearchParams(location.search), id=q.get('app');
+  if(q.has('trocar'))return;
+  if(!id){try{id=localStorage.getItem('financas-app')}catch(e){}}
+  if(id&&/^[\w-]{20,}$/.test(id)&&!sessionStorage.getItem('financas-setup'))location.replace('https://script.google.com/macros/s/'+id+'/exec');
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#0f3d2e;color:#fff;font:17px/1.5 -apple-system,system-ui,Arial,sans-serif;padding:max(24px,env(safe-area-inset-top)) 20px 32px}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h1{font-size:30px;line-height:1.1;margin:0}
+p{margin:0;color:#cfe6d9}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+input{font-family:inherit;font-size:16px;padding:14px;border-radius:12px;border:0;color:#111;width:100%}
+button{font-family:inherit;font-weight:700;font-size:17px;min-height:50px;border-radius:12px;border:0;background:#3fd17f;color:#06261a;cursor:pointer}
+button.sec{background:rgba(255,255,255,.14);color:#fff}
+ol{margin:0;padding-left:22px;color:#e6f3ec}
+li{margin:6px 0}
+.err{color:#ffb3bb;font-weight:600}
+.box{background:rgba(255,255,255,.08);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img src="apple-touch-icon.png" alt="">
+  <h1>Minhas finanças</h1>
+
+  <section class="box" id="passo1">
+    <p>Cole aqui o link do seu app do Google: o endereço que termina em <b>/exec</b>.</p>
+    <label>Link do app<input id="link" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <p class="err" id="erro" hidden>Esse não parece ser o link do app. Ele começa com https://script.google.com/macros/s/ e termina em /exec.</p>
+    <button type="button" id="salvar">Salvar link</button>
+  </section>
+
+  <section class="box" id="passo2" hidden>
+    <p><b>Link salvo.</b> Agora coloque o ícone na tela de início:</p>
+    <ol>
+      <li>Toque no botão <b>Compartilhar</b> do Safari (quadrado com seta para cima).</li>
+      <li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li>
+      <li>Apague o ícone antigo, que tinha ficado genérico.</li>
+    </ol>
+    <p>Daqui para frente, o ícone abre o seu app direto.</p>
+    <button type="button" id="abrir">Abrir meu app agora</button>
+  </section>
+</main>
+<script>
+{
+  const $=s=>document.querySelector(s);
+  const extrai=v=>{const m=String(v).trim().match(/^https:\/\/script\.google\.com\/(?:a\/[^/]+\/)?macros\/s\/([\w-]{20,})\/(?:exec|dev)/);return m?m[1]:null};
+  let id=null;
+  $('#salvar').addEventListener('click',()=>{
+    id=extrai($('#link').value);
+    $('#erro').hidden=!!id;if(!id)return;
+    try{localStorage.setItem('financas-app',id)}catch(e){}
+    try{sessionStorage.setItem('financas-setup','1')}catch(e){}
+    history.replaceState(null,'','./?app='+id);
+    $('#passo1').hidden=true;$('#passo2').hidden=false;
+  });
+  $('#link').addEventListener('keydown',e=>{if(e.key==='Enter')$('#salvar').click()});
+  $('#abrir').addEventListener('click',()=>{if(id)location.href='https://script.google.com/macros/s/'+id+'/exec'});
+}
+</script>
+</body>
+</html>
